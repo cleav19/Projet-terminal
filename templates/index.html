@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+    <link rel="stylesheet" href="../static/style.css">
+
+</head>
+<body>
+<div class="container">
+    <img src="../static/logo.png" alt="logo">
+    <h1>Entrez le numéro de carte de cantine</h1>
+    <form action="/verifier_carte" method="post">
+        <input type="text" name="carte_id" placeholder="Numéro de carte" required>
+        <button type="submit">Suivant</button>
+    </form>
+</div>
+</body>
+</html>

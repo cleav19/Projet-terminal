@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des repas</title>
+    <!-- Inclusion des fichiers CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <!-- Section de la barre latérale -->
+    <div class="sidebar">
+        <h2>Repas annulés</h2>
+        <!-- Vérifie s'il y a des repas annulés -->
+        {% if cancellations %}
+        <!-- Boucle pour afficher chaque repas annulé -->
+        {% for cancel in cancellations %}
+        <div class="cancellation-item">
+            <p><strong>Date :</strong> {{ cancel.jour }}</p>
+            <p><small>Annulé le : {{ cancel.date_annulation.strftime('%d/%m/%Y %H:%M') }}</small></p>
+            <!-- Formulaire pour supprimer une annulation -->
+            <form action="{{ url_for('supprimer_annulation', annulation_id=cancel.id, carte_id=carte_id) }}" method="post">
+                <button type="submit">Supprimer</button>
+            </form>
+        </div>
+        {% endfor %}
+        {% else %}
+        <!-- Message si aucun repas n'est annulé -->
+        <p>Aucun repas annulé.</p>
+        {% endif %}
+    </div>
+    <!-- Section principale -->
+    <div class="container">
+        <!-- Logo de l'application -->
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="logo">
+        <h1>Annuler un repas</h1>
+        <!-- Affichage des messages flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+        <!-- Formulaire pour annuler un repas -->
+        <form action="{{ url_for('annuler_repas', carte_id=carte_id) }}" method="post">
+            <input type="text" id="date-picker" name="day" required>
+            <button type="submit" id="submit-button" disabled>Annuler le repas</button>
+        </form>
+    </div>
+</div>
+<!-- Inclusion de la bibliothèque Flatpickr -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialisation du sélecteur de date
+        const datePicker = flatpickr("#date-picker", {
+            dateFormat: "d/m/Y", // Format jour/mois/année
+            minDate: "today", // Date minimale : aujourd'hui
+            maxDate: new Date().fp_incr(30), // Date maximale : 30 jours à partir d'aujourd'hui
+            locale: "fr", // Localisation en français
+            onChange: function(selectedDates, dateStr, instance) {
+                // Active le bouton si une date est sélectionnée
+                const submitButton = document.getElementById("submit-button");
+                submitButton.disabled = !dateStr;
+            }
+        });
+    });
+</script>
+</body>
+</html>
